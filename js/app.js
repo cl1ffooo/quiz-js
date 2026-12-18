@@ -1,6 +1,7 @@
 
 const questionElement = document.querySelector('.quiz__question')
 const answersListButtons = document.querySelector('.quiz__list')
+const effectsElement = document.getElementById('effects')
 
 const questions = [
 	{
@@ -32,6 +33,7 @@ const questions = [
 
 const correctAnswers = [1, 1, 2, 3, 1] // Индексы правильных ответов. Нумерация с 0
 
+let correct = 0
 
 function getAnswer() {
 	return new Promise((resolve) => {
@@ -55,15 +57,39 @@ async function render(questions) {
 			getTemplate(j, answers[j])
 		}
 		const answer = await getAnswer()
-		
+		checkingAnswer(answer, i)
+		renderResult(i)
 	}
+}
+
+function checkingAnswer(answer, currentID) {
+	if (answer === correctAnswers[currentID]) {
+		correct += 1 // Количество правильных ответов
+		effectsElement.classList.add('green')
+		setTimeout(function() {
+			effectsElement.classList.remove('green')
+		}, 150)
+	} else {
+		effectsElement.classList.add('red')
+		setTimeout(function() {
+			effectsElement.classList.remove('red')
+		}, 150)
+	}
+}
+
+function renderResult(index) {
+	if (index === (correctAnswers.length - 1)) {
+		answersListButtons.remove()
+		questionElement.innerHTML = `Результат: <span class='span-color'>${correct}</span> / ${correctAnswers.length}`
+
+	} 
 }
 
 render(questions)
 
 function getTemplate(index, title) {
 	answersListButtons.insertAdjacentHTML('beforeend', `
-		<li quiz__item>
+		<li class="quiz__item">
 			<button class="quiz__item-button" type="button" data-id="${index}">${title}</button>
 		</li>
 		`)
